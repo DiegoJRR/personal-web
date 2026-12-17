@@ -6,8 +6,8 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>Terreno en Venta o Renta - Juárez, N.L. (1,047.5 m²)</title>
 
-    <link rel="canonical" href="[https://diegojrr.com/terreno-juarez/](https://diegojrr.com/terreno-juarez/)">
-    <meta property="og:url" content="[https://diegojrr.com/terreno-juarez/](https://diegojrr.com/terreno-juarez/)">
+    <link rel="canonical" href="https://diegojrr.com/terreno-juarez/">
+    <meta property="og:url" content="https://diegojrr.com/terreno-juarez/">
 
     <!-- SEO y Vista Previa para WhatsApp / Redes -->
     <meta name="description" content="Terreno en venta o renta de 1,047.5 m² en Calle Lorenzo Sauceda Flores, Villa de Juárez, N.L. Medidas: 46 m x 21 m x 44.5 m x 27 m. Cerca del Periférico y Carretera 40.">
@@ -187,10 +187,30 @@
             border: none;
         }
 
-        .pdf-fallback {
-            padding: 2rem;
-            text-align: center;
-            color: #fff;
+        .pdf-actions {
+            margin-top: 0.75rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .pdf-note {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .btn-pdf {
+            background-color: var(--primary);
+            color: #ffffff;
+            flex: 0 1 auto;
+            padding: 0.65rem 1.25rem;
+            font-size: 0.95rem;
+        }
+
+        .btn-pdf:hover {
+            background-color: var(--primary-light);
         }
 
         .map-wrapper {
@@ -366,11 +386,14 @@
             <p style="margin-bottom: 1rem; color: var(--text-muted);">Consulta la vista satelital con el polígono y medidas exactas:</p>
 
             <div class="pdf-container" oncontextmenu="return false;">
-                <iframe src="TERRENO_JUAREZ.pdf#toolbar=0&navpanes=0&scrollbar=0" title="Plano del Terreno en Juárez">
-                    <div class="pdf-fallback">
-                        <p>Tu navegador móvil no permite previsualizar el PDF incrustado.</p>
-                    </div>
-                </iframe>
+                <iframe id="pdfFrame" src="/terreno-juarez/TERRENO_JUAREZ.pdf#toolbar=0&navpanes=0&scrollbar=0" title="Plano del Terreno en Juárez"></iframe>
+            </div>
+
+            <div class="pdf-actions">
+                <span class="pdf-note">¿No se visualiza en tu dispositivo móvil?</span>
+                <a id="pdfLink" href="/terreno-juarez/TERRENO_JUAREZ.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-pdf">
+                    📄 Abrir Plano (PDF)
+                </a>
             </div>
         </section>
 
@@ -394,13 +417,12 @@
             <div class="video-section">
                 <h3>Recorrido en Video del Terreno</h3>
                 <div class="video-wrapper">
-                    <video id="terrenoVideo" controls playsinline preload="auto">
-                        <source src="TerrenoJuarezVideo.mp4" type="video/mp4">
+                    <video id="terrenoVideo" src="/terreno-juarez/TerrenoJuarezVideo.mp4" controls playsinline webkit-playsinline preload="metadata">
                         Tu navegador no soporta la reproducción de video HTML5.
                     </video>
                 </div>
                 <div id="videoErrorMsg" class="video-error-msg">
-                    No se pudo cargar <strong>TerrenoJuarezVideo.mp4</strong>. Verifica que el archivo esté en la misma carpeta que <code>index.html</code> o abre la página desde un servidor web / hosting (algunos navegadores restringen videos locales en <code>file://</code>).
+                    No se pudo cargar <strong>TerrenoJuarezVideo.mp4</strong>. Verifica que el archivo esté disponible o recarga la página.
                 </div>
             </div>
 
@@ -424,12 +446,25 @@
 
     <script>
         (function () {
+            const pdfFrame = document.getElementById('pdfFrame');
+            const pdfLink = document.getElementById('pdfLink');
             const video = document.getElementById('terrenoVideo');
             const errorBox = document.getElementById('videoErrorMsg');
 
+            // Si se abre localmente (file://) o desde otro subdirectorio distinto a /terreno-juarez, usar rutas relativas
+            const inTerrenoJuarezRoot = window.location.protocol !== 'file:' &&
+                (window.location.pathname === '/terreno-juarez' || window.location.pathname.startsWith('/terreno-juarez/'));
+            if (!inTerrenoJuarezRoot) {
+                if (pdfFrame) pdfFrame.src = 'TERRENO_JUAREZ.pdf#toolbar=0&navpanes=0&scrollbar=0';
+                if (pdfLink) pdfLink.href = 'TERRENO_JUAREZ.pdf';
+                if (video) {
+                    video.src = 'TerrenoJuarezVideo.mp4';
+                    video.load();
+                }
+            }
+
             if (!video) return;
 
-            // Asegura que los controles estén activos
             video.controls = true;
 
             video.addEventListener('error', function () {
